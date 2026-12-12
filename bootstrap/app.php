@@ -11,7 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        // Hanya proxy di host yang sama (nginx dalam container / tunnel di localhost)
+        // yang dipercaya meneruskan header forwarded. X-Forwarded-For dari sumber
+        // lain diabaikan — mencegah spoofing untuk bypass rate-limit login.
+        // Bila app dibalik reverse proxy terpisah, tambahkan IP/range proxy asli di sini.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

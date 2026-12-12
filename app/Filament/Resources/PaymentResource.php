@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Support\FilamentKit;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -49,14 +50,23 @@ class PaymentResource extends Resource
                     ->required(),
                 Forms\Components\TextInput::make('reference_id')->label('Referensi'),
                 FilamentKit::money('amount', 'Jumlah'),
-                FilamentKit::money('fee', 'Fee Gateway'),
+                FilamentKit::money('fee', 'Fee Gateway')
+                    ->rule(function (Get $get) {
+                        return function (string $attribute, mixed $value, \Closure $fail) use ($get) {
+                            if ($value !== null && $value !== '' && (float) $value > (float) ($get('amount') ?? 0)) {
+                                $fail('Fee gateway tidak boleh melebihi jumlah pembayaran.');
+                            }
+                        };
+                    }),
                 Forms\Components\Select::make('status')
+                    // 'verified' hanya lewat action Verify — tidak bisa dipilih manual di form.
                     ->options([
                         'pending' => 'Pending',
-                        'verified' => 'Verified',
                         'failed' => 'Failed',
                     ])
                     ->default('pending')
+                    // Record yang sudah verified: status dikunci apa adanya.
+                    ->disabled(fn (?Payment $record) => $record !== null && $record->status === 'verified')
                     ->required(),
                 Forms\Components\DateTimePicker::make('paid_at')->label('Dibayar Pada')->default(now()),
             ])->columns(2);
