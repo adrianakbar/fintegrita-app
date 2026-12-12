@@ -1,0 +1,15 @@
+# Jangan pernah masuk ke image: secret, VCS, dependensi lokal, dan sampah build.
+.git
+.github
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+tests
+.phpunit.result.cache
+storage/logs/*
+storage/app/public/invoices
+bootstrap/cache/*.php
+.DS_Store
+*.log

@@ -69,8 +69,8 @@ COPY docker/php-fpm-www.conf /etc/php83/php-fpm.d/www.conf
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Generate app key using dummy .env
-RUN cp .env.example .env && php artisan key:generate
+# APP_KEY & .env diinjeksi saat runtime (mount file .env / secret manager),
+# jangan pernah di-bake ke image. docker-compose.yml me-mount ./.env ke /var/www/html/.env.
 
 # Only chmod the directories that need write access
 RUN chmod -R 775 storage bootstrap/cache

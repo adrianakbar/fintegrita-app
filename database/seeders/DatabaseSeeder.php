@@ -14,30 +14,19 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Super Admin User
-        User::firstOrCreate(
-            ['email' => 'admin@fintegrita.com'],
-            [
-                'name' => 'Super Admin Fintegrita',
-                'password' => Hash::make('password'),
-                'role' => 'super_admin',
-                'phone' => '085172252910',
-                'status' => 'active',
-                'email_verified_at' => now(),
-            ]
-        );
+        // 1. Super Admin & Direktur — password WAJIB dari env, jangan pernah hardcode.
+        // Set ADMIN_SEED_PASSWORD / DIRECTOR_SEED_PASSWORD di .env sebelum seeding.
+        // Bila env kosong, user terkait dilewati seeder (fail-closed).
+        $this->seedPrivilegedUser('admin@fintegrita.com', env('ADMIN_SEED_PASSWORD'), [
+            'name' => 'Super Admin Fintegrita',
+            'role' => 'super_admin',
+            'phone' => '085172252910',
+        ]);
 
-        // Direktur
-        User::firstOrCreate(
-            ['email' => 'director@fintegrita.com'],
-            [
-                'name' => 'Direktur Fintegrita',
-                'password' => Hash::make('password'),
-                'role' => 'director',
-                'status' => 'active',
-                'email_verified_at' => now(),
-            ]
-        );
+        $this->seedPrivilegedUser('director@fintegrita.com', env('DIRECTOR_SEED_PASSWORD'), [
+            'name' => 'Direktur Fintegrita',
+            'role' => 'director',
+        ]);
 
         // 2. 6 Lini Bisnis FINTEGRITA
         $categories = [
@@ -151,6 +140,32 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-10-01',
                 'end_date' => '2026-10-31',
                 'is_closed' => false,
+            ]
+        );
+    }
+
+    /**
+     * Buat user privileged hanya bila password seed tersedia di env.
+     * Fail-closed: env kosong = user dilewati, tidak ada password default yang jatuh ke production.
+     */
+    private function seedPrivilegedUser(string $email, ?string $password, array $attributes): void
+    {
+        if (! $password) {
+            $this->command?->warn("Lewati {$email}: password seed belum diset di env (ADMIN_SEED_PASSWORD / DIRECTOR_SEED_PASSWORD).");
+
+            return;
+        }
+
+        if (strlen($password) < 12) {
+            $this->command?->warn("{$email}: password seed kurang dari 12 karakter, segera ganti setelah login pertama.");
+        }
+
+        User::firstOrCreate(
+            ['email' => $email],
+            $attributes + [
+                'password' => Hash::make($password),
+                'status' => 'active',
+                'email_verified_at' => now(),
             ]
         );
     }

@@ -12,6 +12,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class CustomerResource extends Resource
 {
@@ -119,6 +120,7 @@ class CustomerResource extends Resource
                         Forms\Components\TextInput::make('password')
                             ->label('Password Awal')
                             ->default(Str::password(12, symbols: false))
+                            ->rule(Password::min(12)->mixedCase()->numbers())
                             ->required()
                             ->helperText('Catat dan kirimkan ke pelanggan via WhatsApp/email.'),
                     ])
@@ -143,11 +145,12 @@ class CustomerResource extends Resource
                     ->label('Reset Password')
                     ->icon('heroicon-o-key')
                     ->color('warning')
-                    ->visible(fn ($record) => $record->user_id !== null)
+                    ->visible(fn ($record) => $record->user_id !== null && auth()->user()?->isFinance())
                     ->form([
                         Forms\Components\TextInput::make('password')
                             ->label('Password Baru')
                             ->default(Str::password(12, symbols: false))
+                            ->rule(Password::min(12)->mixedCase()->numbers())
                             ->required(),
                     ])
                     ->action(function (array $data, $record) {

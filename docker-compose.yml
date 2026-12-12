@@ -27,10 +27,11 @@ services:
     environment:
       MYSQL_DATABASE: db_fintegrita
       MYSQL_USER: fintegrita_user
-      MYSQL_PASSWORD: 
-      MYSQL_ROOT_PASSWORD: 
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diset di .env (jangan hardcode di repo)}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD wajib diset di .env}
     ports:
-      - "3308:3306"
+      # Hanya untuk akses lokal dari host — jangan publish ke jaringan.
+      - "127.0.0.1:3308:3306"
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:

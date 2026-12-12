@@ -33,4 +33,14 @@ trait ScopedToCustomer
     {
         return false;
     }
+
+    /**
+     * Tanpa ini, DeleteBulkAction tetap aktif: Filament mengotorisasi bulk
+     * delete lewat canDeleteAny(), dan helper-nya mengizinkan bila tidak ada
+     * policy — membocorkan jalur hapus massal di portal yang seharusnya read-only.
+     */
+    public static function canDeleteAny(): bool
+    {
+        return false;
+    }
 }

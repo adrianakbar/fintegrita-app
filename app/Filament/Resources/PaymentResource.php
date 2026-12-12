@@ -104,7 +104,7 @@ class PaymentResource extends Resource
                     ->label('Verify')
                     ->icon('heroicon-m-check-badge')
                     ->color('success')
-                    ->visible(fn (Payment $record) => $record->status === 'pending')
+                    ->visible(fn (Payment $record) => $record->status === 'pending' && auth()->user()?->isFinance())
                     ->requiresConfirmation()
                     ->modalDescription('Verifikasi akan otomatis mencatat jurnal akuntansi dan meng-update status invoice.')
                     ->action(function (Payment $record) {

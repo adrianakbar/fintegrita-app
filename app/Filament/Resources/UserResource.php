@@ -12,6 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Validation\Rules\Password;
 
 class UserResource extends Resource
 {
@@ -39,20 +40,34 @@ class UserResource extends Resource
                 Forms\Components\DateTimePicker::make('email_verified_at'),
                 Forms\Components\TextInput::make('password')
                     ->password()
+                    ->rule(Password::min(12)->mixedCase()->numbers()->symbols())
                     ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('role')
+                Forms\Components\Select::make('role')
+                    ->options([
+                        'super_admin' => 'Super Admin',
+                        'director' => 'Direktur',
+                        'finance' => 'Finance',
+                        'sales' => 'Sales',
+                        'product_admin' => 'Product Admin',
+                        'project_manager' => 'Project Manager',
+                        'academy_admin' => 'Academy Admin',
+                        'developer' => 'Developer',
+                        'customer' => 'Customer (Portal)',
+                    ])
                     ->required()
-                    ->maxLength(255)
                     ->default('customer'),
                 Forms\Components\TextInput::make('phone')
                     ->tel()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('avatar_url')
                     ->maxLength(255),
-                Forms\Components\TextInput::make('status')
+                Forms\Components\Select::make('status')
+                    ->options([
+                        'active' => 'Aktif',
+                        'inactive' => 'Nonaktif',
+                    ])
                     ->required()
-                    ->maxLength(255)
                     ->default('active'),
             ]);
     }

@@ -30,6 +30,7 @@ class FilamentKit
         return TextInput::make($name)
             ->label($label ?? str($name)->title())
             ->numeric()
+            ->minValue(0)
             ->prefix('Rp')
             ->default(0)
             ->required($required);

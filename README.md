@@ -54,6 +54,16 @@ docker compose up -d --build
 docker exec fintegrita_app php artisan migrate --seed
 ```
 
-### Akun Awal Default Seeder:
-- **Super Admin:** `admin@fintegrita.com` / `password` (Panel: `/admin`)
-- **Direktur:** `director@fintegrita.com` / `password` (Panel: `/admin`)
+### Akun Awal (Seeder)
+Tidak ada password default. Sebelum `migrate --seed`, isi di `.env`:
+- `ADMIN_SEED_PASSWORD` — password awal `admin@fintegrita.com` (role `super_admin`, panel `/admin`)
+- `DIRECTOR_SEED_PASSWORD` — password awal `director@fintegrita.com` (role `director`)
+
+Bila env kosong, akun terkait dilewati seeder. Gunakan nilai acak kuat yang berbeda
+untuk tiap akun dan ganti setelah login pertama.
+
+### Catatan Production
+- `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`.
+- `DB_PASSWORD` & `MYSQL_ROOT_PASSWORD` hanya dari `.env` server (tidak pernah di repo);
+  compose menolak jalan bila variabel ini kosong.
+- Aktifkan `SESSION_SECURE_COOKIE=true` bila dibalik HTTPS proxy.
