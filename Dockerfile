@@ -47,7 +47,8 @@ RUN apk add --no-cache \
 RUN ln -sf /usr/bin/php83 /usr/bin/php
 
 # Configure PHP opcache for production
-RUN echo "opcache.enable=1" >> /etc/php83/php.ini && \
+RUN echo "expose_php=Off" >> /etc/php83/php.ini && \
+    echo "opcache.enable=1" >> /etc/php83/php.ini && \
     echo "opcache.memory_consumption=128" >> /etc/php83/php.ini && \
     echo "opcache.max_accelerated_files=10000" >> /etc/php83/php.ini && \
     echo "opcache.validate_timestamps=0" >> /etc/php83/php.ini
